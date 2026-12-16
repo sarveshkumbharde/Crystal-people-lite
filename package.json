@@ -1,0 +1,35 @@
+{
+  "name": "crystal-people",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w client\"",
+    "db:generate": "npm run db:generate -w server",
+    "db:migrate": "npm run db:migrate -w server --",
+    "db:deploy": "npm run db:deploy -w server",
+    "db:seed": "npm run db:seed -w server",
+    "lint": "eslint .",
+    "typecheck": "npm run db:generate && npm run typecheck --workspaces",
+    "test": "npm run db:generate && vitest run",
+    "build": "npm run typecheck && npm run build --workspaces",
+    "start": "npm start -w server"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "concurrently": "9",
+    "eslint": "9",
+    "typescript-eslint": "8",
+    "typescript": "5.9",
+    "vitest": "4",
+    "@types/node": "22",
+    "prettier": "3",
+    "@playwright/test": "1"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": "^22.13 || ^24"
+  }
+}

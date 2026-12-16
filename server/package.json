@@ -1,0 +1,33 @@
+{
+  "name": "server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/src/index.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "5",
+    "cookie-parser": "1",
+    "zod": "4",
+    "dotenv": "17",
+    "@google/genai": "1",
+    "@prisma/client": "7.8.0",
+    "@prisma/adapter-pg": "7.8.0",
+    "pg": "8"
+  },
+  "devDependencies": {
+    "prisma": "7.8.0",
+    "tsx": "4",
+    "@types/express": "5",
+    "@types/cookie-parser": "1",
+    "@types/supertest": "6",
+    "supertest": "7"
+  }
+}
