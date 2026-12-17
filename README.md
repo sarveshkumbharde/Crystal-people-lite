@@ -8,7 +8,7 @@ Use Node 22 LTS (22.15 tested), npm 10 or 11 and PostgreSQL. The hosted target i
 
 | Variable | Value |
 | --- | --- |
-| DATABASE_URL | PostgreSQL runtime URI. Use a Supabase session pooler on port 5432 or a direct connection. |
+| DATABASE_URL | PostgreSQL runtime URI. Use the Supabase transaction pooler on 6543, session pooler on 5432 or a direct connection. |
 | DIRECT_URL | Migration URI. Use a direct host or session pooler on 5432. Never use transaction mode. Supply only to CLI jobs in hosting. |
 | SESSION_SECRET | Generate a private value with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. |
 | GEMINI_API_KEY | Optional server-only [AI Studio key](https://aistudio.google.com/apikey) for an unbilled free project. Blank disables generation. |
@@ -16,7 +16,7 @@ Use Node 22 LTS (22.15 tested), npm 10 or 11 and PostgreSQL. The hosted target i
 | PORT | Express port, default 4000. Vite proxies /api to this default port. |
 | APP_ORIGIN | Exact browser origin without trailing slash, normally http://localhost:5173 for development. |
 
-Use the Connect dialog in Supabase. Encode special characters in passwords. Append `?sslmode=verify-full` to remote URLs, or use & if there are existing parameters. If the certificate needs a project CA, add `&sslrootcert=/absolute/path/to/root.crt` using a URL-encoded path on each host. The migration config translates these into required TLS, strict certificate checks and Prisma's sslcert parameter. Do not disable verification. The table owner can seed and run the app. For separate runtime users grant only necessary reads and review writes with matching RLS policies. The migration revokes public client access and enables RLS.
+Use the Connect dialog in Supabase. Encode special characters in passwords. Append `?sslmode=verify-full` to remote URLs, or use & if there are existing parameters. For Supabase pooler hosts, the app and CLI automatically use the [Supabase public CA](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt) bundled at `server/prisma/supabase-root-2021.crt`. Include that file when deploying. No local PostgreSQL setup is required. To override the CA, add `&sslrootcert=/absolute/path/to/root.crt` using a URL-encoded path on each host. The migration config translates these into required TLS, strict certificate checks and Prisma's sslcert parameter. Do not disable verification. The table owner can seed and run the app. For separate runtime users grant only necessary reads and review writes with matching RLS policies. The migration revokes public client access and enables RLS.
 
 For a local-only run, create an empty PostgreSQL database and use the same local URI for both values, e.g. `postgresql://USER:PASSWORD@127.0.0.1:5432/crystal_demo`. Only loopback permits non-TLS connections.
 
@@ -33,6 +33,8 @@ For schema development point both URLs at an isolated development database with 
 
 ## Architecture
 
+See the [file-by-file guide](docs/file-guide.md) for the frontend, backend and test directories.
+
 React, React Router, Tailwind and Recharts live in client. Express serves JSON under /api and the built SPA from client/dist. Server modules handle signed sessions, Zod validation, review math, scoped Prisma queries and Gemini. Session cookies expire after four hours. Origin checks protect writes. Only a manager can save. The employee history query takes its identity from the cookie. Comments and scores are editable while review ownership and month remain fixed. The current calendar month uses Asia/Kolkata.
 
 The public account selector simulates sign-in. There is no production identity proof, audit log or protection against two managers editing the same existing row in separate tabs. Changes from other sessions require refresh. A single server process limits AI generation to four calls per session and twelve total per minute. Coaching results expire after five minutes and changes to source content bypass the cache. Scale-out would need a shared store.
@@ -47,18 +49,17 @@ npm test
 npm run build
 ```
 
-Without TEST_DATABASE_URL, Vitest skips only the database suite. For integration and browser tests create an isolated local database named crystal_test. In a separate terminal set DATABASE_URL, DIRECT_URL and TEST_DATABASE_URL to the same local URI before these commands. For example in PowerShell use `$env:TEST_DATABASE_URL=$env:DATABASE_URL=$env:DIRECT_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/crystal_test'`. Never target the demo. Run from the root.
+Use `npm run test:client` for `client/tests/` and `npm run test:server` for `server/tests/`. Both run from the repository root.
+
+Without TEST_DATABASE_URL, Vitest skips only the database suite. For the database integration test create an isolated local database named crystal_test. In a separate terminal set DATABASE_URL, DIRECT_URL and TEST_DATABASE_URL to the same local URI before these commands. For example in PowerShell use `$env:TEST_DATABASE_URL=$env:DATABASE_URL=$env:DIRECT_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/crystal_test'`. Never target the demo. Run from the root.
 
 ```sh
 npm run db:deploy
 npm run db:seed
-npm test
-npm run build
-cd server
-node smoke.mjs
+npm run test:server
 ```
 
-The browser test needs installed Chrome, a pending employee and port 4189. It exercises the built app, account changes, missing-key behavior, deep links, persisted edits and mobile width. It removes its new review on completion. Screenshots go in ignored .local. Gemini responses are simulated only in unit tests.
+Gemini is simulated during automated testing. For a manual browser check, create a review, refresh the page, switch to that employee and verify the same scores and feedback. Edit the review and repeat at a width of 360px.
 
 ## Hosting and privacy
 

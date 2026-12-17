@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-import React from "react";
+
 import { render, screen, fireEvent } from "@testing-library/react";
 import { it, expect, vi } from "vitest";
-import { Editor } from "./Manager";
+import ReviewEditor from "../src/features/manager/ReviewEditor";
 it("discards suggestions and accepts editable text without saving", async () => {
-  vi.stubGlobal("React", React);
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
@@ -17,7 +16,7 @@ it("discards suggestions and accepts editable text without saving", async () => 
   );
   const saved = vi.fn();
   render(
-    <Editor
+    <ReviewEditor
       employee={{ id: "1", displayName: "Demo", review: null }}
       month="2025-03"
       close={vi.fn()}

@@ -1,35 +1,41 @@
 generator client {
- provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
+
 datasource db {
- provider = "postgresql"
+  provider = "postgresql"
 }
+
 enum Role {
- MANAGER
- EMPLOYEE
+  MANAGER
+  EMPLOYEE
 }
+
 model User {
- id String @id @default(uuid()) @db.Uuid
- displayName String @map("display_name")
- login String @unique
- role Role
- received Review[] @relation("employee")
- written Review[] @relation("manager")
- @@map("users")
+  id          String   @id @default(uuid()) @db.Uuid
+  displayName String   @map("display_name")
+  login       String   @unique
+  role        Role
+  received    Review[] @relation("employee")
+  written     Review[] @relation("manager")
+
+  @@map("users")
 }
+
 model Review {
- id String @id @default(uuid()) @db.Uuid
- employeeId String @db.Uuid @map("employee_id")
- managerId String @db.Uuid @map("manager_id")
- employee User @relation("employee",fields:[employeeId],references:[id])
- manager User @relation("manager",fields:[managerId],references:[id])
- reviewMonth DateTime @db.Date @map("review_month")
- quality Int @db.SmallInt
- attendance Int @db.SmallInt
- teamwork Int @db.SmallInt
- comment String
- createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
- updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
- @@unique([employeeId, reviewMonth])
- @@map("reviews")
+  id          String   @id @default(uuid()) @db.Uuid
+  employeeId  String   @map("employee_id") @db.Uuid
+  managerId   String   @map("manager_id") @db.Uuid
+  employee    User     @relation("employee", fields: [employeeId], references: [id])
+  manager     User     @relation("manager", fields: [managerId], references: [id])
+  reviewMonth DateTime @map("review_month") @db.Date
+  quality     Int      @db.SmallInt
+  attendance  Int      @db.SmallInt
+  teamwork    Int      @db.SmallInt
+  comment     String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([employeeId, reviewMonth])
+  @@map("reviews")
 }

@@ -1,6 +1,6 @@
 import { application } from "./app.js";
 import { settings } from "./env.js";
-import { db } from "./db.js";
+import { db } from "./db/prisma.js";
 try {
   const app = application();
   await db.$connect();

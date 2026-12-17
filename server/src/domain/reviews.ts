@@ -1,12 +1,4 @@
-import { z } from "zod";
-export class Problem extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+import type { Input } from "../validation/reviews.js";
 export function current(now = new Date()) {
   const p = new Intl.DateTimeFormat("en-CA", {
     year: "numeric",
@@ -20,24 +12,6 @@ export function current(now = new Date()) {
   );
 }
 export const date = (month: string) => new Date(month + "-01T00:00:00Z");
-export const month = z
-  .string()
-  .regex(/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/)
-  .refine((x) => x <= current());
-const rating = z.number().int().min(1).max(5);
-export const fields = z.strictObject({
-  quality: rating,
-  attendance: rating,
-  teamwork: rating,
-  comment: z
-    .string()
-    .trim()
-    .min(1)
-    .max(2000)
-    .refine((s) => !s.includes("\0")),
-});
-export const create = fields.extend({ employeeId: z.uuid(), month });
-export type Input = z.infer<typeof fields>;
 export function present({
   reviewMonth,
   ...row

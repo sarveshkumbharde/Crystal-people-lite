@@ -1,8 +1,64 @@
+# Dependencies
 node_modules/
-dist/
-.env*
+
+# Environment variables and secrets
+.env
+.env.*
 !.env.example
-.local/
-*.log
+*.local
+
+# Build output
+dist/
+build/
+out/
+
+# TypeScript
 *.tsbuildinfo
+
+# Vite
+.vite/
+.vite-temp/
+
+# Prisma generated client
 server/src/generated/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing and coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Local development and temporary files
+.local/
+.cache/
+tmp/
+temp/
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Private keys and credentials
+*.key
+*.p12
+*.pfx
+*.pem
+
+# Confidential assignment documents
+confidential/
+assignment*.pdf
+Assignment*.pdf

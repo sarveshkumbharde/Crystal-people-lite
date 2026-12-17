@@ -1,14 +1,8 @@
-import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { connection } from "./env.js";
-import { date, present, Problem, type Input } from "./domain.js";
-export const db = new PrismaClient({
-  adapter: new PrismaPg({
-    connectionString: connection(process.env.DATABASE_URL),
-    max: 5,
-  }),
-});
-const identity = { id: true, displayName: true, role: true } as const;
+import { db } from "../db/prisma.js";
+import { user } from "./users.js";
+import { date, present } from "../domain/reviews.js";
+import { Problem } from "../domain/Problem.js";
+import type { Input } from "../validation/reviews.js";
 const detail = {
   id: true,
   reviewMonth: true,
@@ -17,10 +11,6 @@ const detail = {
   teamwork: true,
   comment: true,
 } as const;
-export const people = () =>
-  db.user.findMany({ select: identity, orderBy: { displayName: "asc" } });
-export const user = (id: string) =>
-  db.user.findUnique({ where: { id }, select: identity });
 export async function roster(managerId: string, month: string) {
   const employees = (
     await db.user.findMany({

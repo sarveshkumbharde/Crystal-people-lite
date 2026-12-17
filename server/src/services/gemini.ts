@@ -1,8 +1,10 @@
 import { GoogleGenAI } from "@google/genai";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { facts, Problem, type Entry, type Input } from "./domain.js";
-import type { settings } from "./env.js";
+import { facts, type Entry } from "../domain/reviews.js";
+import { Problem } from "../domain/Problem.js";
+import type { Input } from "../validation/reviews.js";
+import type { settings } from "../env.js";
 const short = z.string().trim().min(1).max(400);
 const draft = z.strictObject({
   suggestion: z.string().trim().min(1).max(2000),
@@ -157,3 +159,5 @@ export function assistant(config: ReturnType<typeof settings>) {
     },
   };
 }
+
+export type Assistant = ReturnType<typeof assistant>;

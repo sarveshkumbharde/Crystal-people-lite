@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 dotenv.config({ quiet: true, path: ".env" });
 export function connection(value: string | undefined, migration = false) {
@@ -18,9 +19,26 @@ export function connection(value: string | undefined, migration = false) {
         u.searchParams.has("sslaccept")
       )
         throw Error();
+      if (
+        u.hostname.endsWith(".pooler.supabase.com") &&
+        !u.searchParams.has("sslrootcert")
+      ) {
+        // Source runs under server/src, compiled code under server/dist/src.
+        const base = new URL("../", import.meta.url);
+        const root = base.pathname.endsWith("/dist/")
+          ? new URL("../", base)
+          : base;
+        u.searchParams.set(
+          "sslrootcert",
+          fileURLToPath(new URL("prisma/supabase-root-2021.crt", root)),
+        );
+      }
       if (migration) {
         u.searchParams.set("sslmode", "require");
         u.searchParams.set("sslaccept", "strict");
+        if (!u.searchParams.has("connect_timeout")) {
+          u.searchParams.set("connect_timeout", "20");
+        }
         const ca = u.searchParams.get("sslrootcert");
         if (ca) {
           u.searchParams.delete("sslrootcert");

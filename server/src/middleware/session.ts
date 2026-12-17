@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { RequestHandler, Response } from "express";
 import { z } from "zod";
-import { user } from "./db.js";
-import { Problem } from "./domain.js";
+import { user } from "../repositories/users.js";
+import { Problem } from "../domain/Problem.js";
 const lifetime = 4 * 3600000;
 export const cookie = {
   httpOnly: true,

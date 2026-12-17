@@ -1,5 +1,5 @@
-import { db } from "../src/db.js";
-import { current, date } from "../src/domain.js";
+import { db } from "../src/db/prisma.js";
+import { current, date } from "../src/domain/reviews.js";
 const names = [
   "Mira Nair",
   "Aarav Shah",

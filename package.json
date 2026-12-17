@@ -11,6 +11,8 @@
     "lint": "eslint .",
     "typecheck": "npm run db:generate && npm run typecheck --workspaces",
     "test": "npm run db:generate && vitest run",
+    "test:client": "vitest run client/tests",
+    "test:server": "npm run db:generate && vitest run server/tests",
     "build": "npm run typecheck && npm run build --workspaces",
     "start": "npm start -w server"
   },

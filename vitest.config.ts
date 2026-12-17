@@ -1,7 +1,8 @@
 import { defineConfig } from "vitest/config";
 export default defineConfig({
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
-    include: ["server/**/*.test.ts", "client/src/**/*.test.tsx"],
-    exclude: ["**/dist/**", "**/node_modules/**"],
+    include: ["client/tests/**/*.test.{ts,tsx}", "server/tests/**/*.test.ts"],
+    unstubGlobals: true,
   },
 });

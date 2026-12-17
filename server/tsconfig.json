@@ -10,5 +10,5 @@
     "rootDir": ".",
     "esModuleInterop": true
   },
-  "include": ["src", "prisma", "prisma.config.ts"]
+  "include": ["src", "tests", "prisma", "prisma.config.ts"]
 }

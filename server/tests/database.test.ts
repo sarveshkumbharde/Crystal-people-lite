@@ -1,7 +1,7 @@
 import { it, expect } from "vitest";
 import request from "supertest";
 import { randomUUID } from "node:crypto";
-import { current, date } from "./domain.js";
+import { current, date } from "../src/domain/reviews.js";
 const url = process.env.TEST_DATABASE_URL;
 it.skipIf(!url)(
   "isolated PostgreSQL ownership, constraints, create race and edit",
@@ -19,8 +19,8 @@ it.skipIf(!url)(
       SESSION_SECRET: randomUUID(),
       GEMINI_API_KEY: "",
     });
-    const { application } = await import("./app.js");
-    const { db } = await import("./db.js");
+    const { application } = await import("../src/app.js");
+    const { db } = await import("../src/db/prisma.js");
     const app = application();
     const agent = request.agent(app);
     const login = (id: string) =>
